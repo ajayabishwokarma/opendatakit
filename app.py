@@ -17,6 +17,7 @@ from opendatakit.charts import make_chart
 from opendatakit.analytics import FilterRule, filter_data, pivot_summary, correlation_summary
 from opendatakit.ui import STYLE, BRAND, HEADER
 from opendatakit.advanced_ui import regression_panel, pareto_panel, report_panel
+from opendatakit.workspace_ui import profiling_panel, sql_panel, join_panel, forecast_panel
 from opendatakit.insights_ui import outlier_panel, trend_panel, comparison_panel, style_chart, TEAL, BLUE
 
 st.set_page_config(page_title="OpenDataKit", page_icon="📊", layout="wide", initial_sidebar_state="auto")
@@ -59,8 +60,8 @@ except Exception as exc:
     st.stop()
 
 st.caption(f"Source: {name} · {len(raw):,} rows · {len(raw.columns)} columns")
-overview_tab, clean_tab, filter_tab, chart_tab, analysis_tab, export_tab = st.tabs(
-    ["Overview", "Clean data", "Filter", "Visualize", "Advanced analytics", "Export"]
+overview_tab, clean_tab, filter_tab, chart_tab, workspace_tab, analysis_tab, export_tab = st.tabs(
+    ["Overview", "Clean data", "Filter", "Visualize", "Data tools", "Advanced analytics", "Export"]
 )
 
 with clean_tab:
@@ -222,10 +223,19 @@ with chart_tab:
             except (ValueError, TypeError) as exc:
                 st.warning(str(exc))
 
+with workspace_tab:
+    profile_tab, sql_tab, join_tab = st.tabs(["Data profiling", "SQL workspace", "Dataset joins"])
+    with profile_tab:
+        profiling_panel(cleaned)
+    with sql_tab:
+        sql_panel(cleaned)
+    with join_tab:
+        join_panel(cleaned)
+
 with analysis_tab:
     st.subheader("Advanced analytics")
-    pivot_tab, correlation_tab, outlier_tab, trend_tab, compare_tab, regression_tab, pareto_tab = st.tabs(
-        ["Pivot table", "Correlation matrix", "Outliers", "Trends", "Compare groups", "Regression", "Pareto"])
+    pivot_tab, correlation_tab, outlier_tab, trend_tab, compare_tab, regression_tab, pareto_tab, forecast_tab = st.tabs(
+        ["Pivot table", "Correlation matrix", "Outliers", "Trends", "Compare groups", "Regression", "Pareto", "Forecasting"])
     with pivot_tab:
         st.caption("Group rows by a category and compare counts or numeric measures across dimensions.")
         if cleaned.empty:
@@ -284,6 +294,8 @@ with analysis_tab:
         regression_panel(cleaned)
     with pareto_tab:
         pareto_panel(cleaned)
+    with forecast_tab:
+        forecast_panel(cleaned)
 
 with export_tab:
     st.subheader("Export your results")

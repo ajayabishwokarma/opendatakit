@@ -1,8 +1,14 @@
 # OpenDataKit
 
+[![Tests](https://github.com/ajayabishwokarma/opendatakit/actions/workflows/ci.yml/badge.svg)](https://github.com/ajayabishwokarma/opendatakit/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**A browser-based data analysis workspace for CSV and Excel.**
+
+[Launch the live demo](https://opendatakit.streamlit.app/) · [Quick start](#quick-start) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Report an issue](https://github.com/ajayabishwokarma/opendatakit/issues/new/choose)
+
 OpenDataKit is an open-source, no-code toolkit for inspecting, cleaning and visualizing CSV and Excel datasets. It is built for students, analysts and small teams who want to explore tabular data without writing a Python script.
 
-**Project status:** Current release (0.4.0). The bundled sales dataset is fictional. No usage, download or contributor statistics are claimed.
+**Project status:** Current version (0.5.0). The bundled sales dataset is fictional. No usage, download or contributor statistics are claimed.
 
 ## Features
 
@@ -14,15 +20,24 @@ OpenDataKit is an open-source, no-code toolkit for inspecting, cleaning and visu
 | Advanced analytics | Pivot tables with configurable row/column dimensions and six aggregations; Pearson and Spearman correlation heatmaps |
 | Insight tools | IQR / Z-score outlier detection, grouped calendar trend analysis, two-group numeric comparison |
 | Modeling | Simple linear regression with fitted line, R², RMSE and residual diagnostics; Pareto contribution analysis with cumulative percentages |
-| Reports | Customizable, printable standalone HTML snapshot (raw-row preview optional) |
+| Reports | Customizable, printable HTML and paginated PDF reports (raw-row preview optional) |
+| Data profiling | Detailed quality flags, uniqueness, infinite-value counts, selected distributions, CSV and standalone HTML profile reports |
+| SQL workspace | Read-only SQLite SELECT queries, aggregates and nonrecursive CTEs on the working dataset; CSV results |
+| Dataset joins | Join a second CSV/Excel file with key mapping and left, inner, right or outer joins; preview and CSV result |
+| Forecasting | Calendar aggregation, linear trend and last-observation forecasts with chronological holdout MAE and baseline |
 | Inspect | Row and column counts, completeness, column types, missing counts, unique values and descriptive statistics |
 | Visualize | Interactive bar, line, scatter, histogram, box and donut charts with Plotly |
-| Export | Cleaned CSV, column profile CSV, multi-sheet Excel workbook, interactive HTML chart, pivot, correlation, flagged-row, trend, group-comparison, regression and Pareto CSVs; standalone HTML reports |
+| Export | Cleaned CSV, column profile CSV, multi-sheet Excel workbook, interactive HTML chart, pivot, correlation, flagged-row, trend, group-comparison, regression and Pareto CSVs; standalone HTML and PDF reports, forecast, SQL, join and profiling CSVs |
 | Try it out | Built-in fictional sales sample, including missing values and a duplicate |
 
 ## Quick start
 
-Install Python 3.11 or 3.12, download this repository and open a terminal in its root directory.
+Install Python 3.11 or 3.12, clone this repository and open a terminal in its root directory.
+
+```bash
+git clone https://github.com/ajayabishwokarma/opendatakit.git
+cd opendatakit
+```
 
 ```bash
 python -m venv .venv
@@ -50,8 +65,23 @@ Open the local URL printed by Streamlit (usually http://localhost:8501).
 3. Open **Filter** to combine numeric ranges, case-insensitive text matching or missing-value conditions. The original upload is unchanged.
 4. Open **Overview** for the current working dataset's quality metrics and descriptive statistics.
 5. Use **Visualize** to choose a chart type and axes. For example, with the sample, select Bar, group by region, choose Sum and choose revenue.
-6. Use **Advanced analytics** to build pivot tables, correlation matrices, outlier reports, calendar trends, category comparisons, regression models or Pareto analyses. Download each result as CSV.
-7. Open **Export** to download CSV or prepare an Excel workbook containing the cleaned data, column profile and numeric summary. Download the interactive chart from the Visualize tab. Use the **Report builder** in Export to generate a shareable HTML report.
+6. Use **Advanced analytics** to build pivot tables, correlation matrices, outlier reports, calendar trends, category comparisons, regression models, Pareto analyses or time-series forecasts. Download each result as CSV.
+7. Open **Export** to download CSV or prepare an Excel workbook containing the cleaned data, column profile and numeric summary. Download the interactive chart from the Visualize tab. Use the **Report builder** in Export to generate a shareable HTML or PDF report.
+
+### Try the new tools with sample data
+
+- **Data tools → Data profiling:** inspect missing values and uniqueness, choose a distribution, then export the HTML profile.
+- **Data tools → SQL workspace:** run the query below and download the result.
+- **Data tools → Dataset joins:** choose the sample product lookup, select product on both sides, and run a left join. Download the result and re-upload it to analyze the combined table.
+- **Advanced analytics → Forecasting:** select date and revenue, monthly sum, a three-period horizon and either forecasting method; compare holdout MAE with the naive baseline.
+- **Export → Report builder:** choose report sections, prepare a PDF and download it. Raw rows are excluded unless explicitly selected.
+
+```sql
+SELECT region, SUM(revenue) AS total_revenue
+FROM dataset
+GROUP BY region
+ORDER BY total_revenue DESC;
+```
 
 ## Cleaning behavior and limits
 
@@ -71,6 +101,10 @@ Open the local URL printed by Streamlit (usually http://localhost:8501).
 - Regression is exploratory ordinary least squares with one predictor, at least three finite pairs and nonconstant numeric variables. Its fit metrics are in-sample, not a validation or causal estimate.
 - Pareto analysis ranks up to 100 categories by row counts or sums of nonnegative finite measures; charts show up to 25 categories but cumulative shares use the full included distribution.
 - HTML reports contain only selected sections; raw-row previews are optional and capped at 50 rows. Review column names, statistics and previews before sharing.
+- The SQL workspace uses a fresh private in-memory SQLite database for each query; only read operations on the dataset and an allowlist of functions are permitted. There is a three-second SQL execution budget (excluding import), a 5,000-row maximum, 100,000 result cells and 10 MB of result values. SQLite type conversions may differ from Pandas.
+- Joins require nonmissing compatible key columns, with unique keys on at least one side. Many-to-many joins are intentionally blocked; result size limits match imports. Results are separate from the active dataset.
+- Forecasting requires six or more consecutive observed periods with finite aggregates, permits up to 24 future periods, and provides a chronological holdout MAE against a last-observation baseline. These simple models do not account for seasonality or uncertainty, and negative projections may occur.
+- PDF is generated in memory; the preview is limited to 50 rows and the first 20 columns, long fields are shortened, and characters outside the PDF fonts are replaced. HTML retains Unicode and all preview columns.
 - Aggregated charts show the highest 25 categories; pie proportions refer to those displayed categories. Other charts sample up to 5,000 non-missing rows.
 - Excel formulas are not calculated by the application; results depend on cached values stored in the workbook. Excel formatting is not preserved. XLS support is for legacy spreadsheets.
 - This is an exploratory data tool, not a substitute for domain-specific data validation.
@@ -93,12 +127,16 @@ OpenDataKit/
 │   ├── insights_ui.py        # Advanced insight panels
 │   ├── advanced.py           # Regression, Pareto and report generation
 │   ├── advanced_ui.py        # Modeling and report panels
+│   ├── workspace.py          # Profiling, SQL, join and forecasting logic
+│   ├── workspace_ui.py       # Data tools and forecast panels
+│   ├── pdf_report.py         # Paginated PDF report generation
 │   └── __init__.py
-├── data/sample_sales.csv     # Fictional demo data
+├── data/                     # Fictional sales and product lookup demos
 ├── tests/                    # Unit and Streamlit smoke tests
 ├── .streamlit/config.toml    # Theme, upload limit, telemetry setting
 ├── .github/workflows/ci.yml  # Automated tests
 ├── requirements.txt
+├── ROADMAP.md
 ├── CONTRIBUTING.md
 ├── SECURITY.md
 ├── LICENSE
@@ -123,7 +161,7 @@ See [PUBLISHING.md](PUBLISHING.md) for step-by-step GitHub instructions.
 
 ## Contributing
 
-Bug reports, documentation improvements, accessibility feedback and new tests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please use synthetic or anonymized datasets when reporting issues.
+Bug reports, documentation improvements, accessibility feedback and new tests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), browse the [roadmap](ROADMAP.md), or open an [issue](https://github.com/ajayabishwokarma/opendatakit/issues/new/choose). Please use synthetic or anonymized datasets when reporting issues.
 
 ## License
 

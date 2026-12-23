@@ -1,30 +1,47 @@
 # Contributing to OpenDataKit
 
-Thank you for considering a contribution.
+Thank you for helping make data analysis more accessible. Thoughtful bug reports, small fixes, accessible UI improvements, tests, and documentation are all valuable.
 
-## Get started
+## Find a contribution
 
-1. Fork the GitHub repository after it is published, then clone your fork.
-2. Follow the README's virtual environment and installation instructions.
-3. Create a branch: `git switch -c fix/descriptive-name`.
-4. Make a focused change and add a test when appropriate.
-5. Run `python -m unittest discover -s tests -v` from the project root.
-6. Commit your changes and open a pull request against the default branch.
+- Browse [open issues](https://github.com/ajayabishwokarma/opendatakit/issues) or the [roadmap](ROADMAP.md).
+- Good first tasks: clarify a README example, add a synthetic test fixture, improve a confusing validation message, or report a mobile accessibility problem.
+- For large features, propose the user need and approach in an issue first to avoid duplicated work. You do not need permission to submit a small fix.
 
-## Contribution guidelines
+## Development workflow
 
-- Keep changes small, understandable and documented.
-- Keep business logic in `opendatakit/` and UI code in `app.py`.
-- Preserve the original input dataset during cleaning.
-- Test missing values, empty data, malformed files and type conversion edge cases.
-- Do not submit private datasets, keys, passwords or other personal information.
-- Use actual results when describing tests; do not invent project metrics.
-- Be respectful and constructive when discussing issues and reviewing code.
+1. Fork [OpenDataKit](https://github.com/ajayabishwokarma/opendatakit) on GitHub and clone your fork.
+2. Set up Python 3.11 or 3.12 and a virtual environment using the [README](README.md#quick-start).
+3. Create a focused branch: `git switch -c fix/descriptive-name`.
+4. Implement the change and add relevant tests. Keep calculation logic in `opendatakit/`, UI panels in their dedicated modules, and test coverage in `tests/`.
+5. Run the following from the repository root:
 
-## Reporting bugs
+   ```bash
+   python -m pip install -r requirements.txt
+   python -m unittest discover -s tests -v
+   python -m streamlit run app.py
+   ```
 
-Include your Python version, operating system, dependency versions, reproduction steps, expected versus actual results, and a minimal synthetic dataset if relevant. Remove personal or confidential data from logs and screenshots.
+6. Verify the relevant UI workflow with sample data and, for UI changes, a narrow viewport.
+7. Commit, push your branch and submit a pull request to `main`. Explain the motivation, changes, test results, limitations and related issue; include screenshots for visual changes if helpful.
 
-For security concerns, follow [SECURITY.md](SECURITY.md) rather than sharing exploit details in a public issue.
+## Review checklist
 
-By submitting a contribution, you agree that it may be distributed under the project's MIT License.
+- Preserve the original dataset; make operations explicit and reproducible.
+- Cover empty, missing, nonfinite and incompatible data where relevant.
+- Bound memory, output size and processing time; do not relax the read-only SQL policy without a security review.
+- Use descriptive widget labels, readable contrast and responsive layouts.
+- Escape untrusted text in reports and preserve spreadsheet export protections.
+- Keep dependencies minimal and document any new constraints or assumptions.
+- Share only actual test results and genuine project impact. Review AI-generated code yourself.
+- Do not include personal data, confidential datasets, credentials or sensitive logs.
+
+## Reporting bugs and ideas
+
+Use the [issue templates](https://github.com/ajayabishwokarma/opendatakit/issues/new/choose). For bugs include the app version, Python and dependency versions if local, operating system/browser, minimal reproducible steps, expected and actual behavior, and a synthetic dataset if relevant. For a feature explain the problem, who it helps and an example workflow.
+
+Report security issues privately as described in [SECURITY.md](SECURITY.md).
+
+## Community standards and licensing
+
+Be respectful, constructive and inclusive. Review feedback is about improving the project, not judging people. No harassment, spam, artificial engagement or misleading claims. Contributions are distributed under the [MIT License](LICENSE); only submit code and assets you have the right to license.

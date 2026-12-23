@@ -60,10 +60,27 @@ class AppTests(unittest.TestCase):
 
     def test_upload_empty(self):
         app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
-        app.radio[0].set_value("Upload a file").run()
+        next(r for r in app.radio if r.label == "Data source").set_value("Upload a file").run()
         self.assertFalse(app.exception)
         self.assertTrue(any("Upload a file to begin" in item.value for item in app.info))
 
 
 if __name__ == "__main__":
     unittest.main()
+
+class WorkspaceAppTests(unittest.TestCase):
+    def test_new_tools(self):
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
+        self.assertFalse(app.exception)
+        labels = [m.label for m in app.metric]
+        self.assertIn("Columns with missing values", labels)
+        self.assertIn("Holdout MAE", labels)
+        next(b for b in app.button if b.label == "Run SQL query").click().run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any("Query returned 22 rows" in m.value for m in app.success))
+        next(b for b in app.button if b.label == "Join datasets").click().run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any(m.label == "Joined rows" and m.value == "22" for m in app.metric))
+        next(b for b in app.button if b.label == "Prepare PDF report").click().run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any("Download PDF report" in str(e.proto) for e in app.get("download_button")))

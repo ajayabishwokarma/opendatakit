@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Added detailed automated profiling, distribution inspection and CSV/HTML profiling reports.
+- Added a bounded read-only SQLite workspace with result export.
+- Added dataset joins with second-file CSV/Excel upload and a fictional lookup sample.
+- Added linear-trend and naive time-series forecasts with chronological holdout evaluation.
+- Added printable paginated PDF reports and refreshed the README, roadmap and contribution guide.
+
 ## 0.4.0
 
 - Refined header spacing, responsive navigation, touch target sizing and mobile KPI/control layouts.

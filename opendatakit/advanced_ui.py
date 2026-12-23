@@ -5,6 +5,7 @@ from plotly.subplots import make_subplots
 import streamlit as st
 from opendatakit.advanced import linear_regression, pareto_summary, build_report, REPORT_SECTIONS
 from opendatakit.core import csv_bytes, overview
+from opendatakit.pdf_report import pdf_report
 from opendatakit.insights_ui import style_chart, TEAL, BLUE, ORANGE
 
 
@@ -91,7 +92,7 @@ def pareto_panel(frame):
 
 
 def report_panel(frame, source):
-    st.caption("Generate a self-contained, printable HTML report for the current cleaned and filtered dataset.")
+    st.caption("Generate a self-contained, printable HTML or PDF report for the current cleaned and filtered dataset.")
     with st.container(border=True):
         title = st.text_input("Report title", value="OpenDataKit analysis report", max_chars=150)
         sections = st.multiselect("Report sections", REPORT_SECTIONS, default=REPORT_SECTIONS[:3])
@@ -110,3 +111,11 @@ def report_panel(frame, source):
         st.caption("No raw-row preview selected. Column names and selected statistics are included.")
     st.download_button("Download HTML report", build_report(frame, title.strip() or "OpenDataKit report", source, sections, preview),
                        "opendatakit_report.html", "text/html", type="primary")
+    st.caption("PDF layout uses readable stacked fields. PDF previews include up to 20 columns; long fields are shortened and unsupported characters replaced. HTML preserves Unicode.")
+    if st.button("Prepare PDF report"):
+        try:
+            with st.spinner("Preparing PDF..."):
+                pdf = pdf_report(frame, title.strip() or "OpenDataKit report", source, sections, preview)
+            st.download_button("Download PDF report", pdf, "opendatakit_report.pdf", "application/pdf", on_click="ignore")
+        except ValueError as exc:
+            st.warning(str(exc))
