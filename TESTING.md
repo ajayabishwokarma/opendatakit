@@ -1,6 +1,6 @@
 # Local verification
 
-The initial release was tested on Python 3.12.16 with Streamlit 1.69.0,
+Version 0.2.0 was tested on Python 3.12.16 with Streamlit 1.69.0,
 Pandas 2.2.3, Plotly 6.9.0, openpyxl 3.1.5 and xlrd 2.0.1.
 
 Command:
@@ -9,14 +9,13 @@ Command:
 python -m unittest discover -s tests -v
 ```
 
-Result: 18 tests passed.
+Result: 28 tests passed.
 
 Coverage includes CSV parsing, XLSX worksheet selection, input limits,
 non-destructive cleaning, missing-value handling, type conversion,
-statistics, formula-like text in exports, all six chart types and
-Streamlit's sample workflow (including Excel download preparation).
+statistics, formula-like text in exports, all six chart types, combined filters, filtered workbook export, pivot tables,
+correlations and Streamlit's sample workflow (including Excel download preparation).
 
-Not verified: legacy XLS file parsing against a real XLS fixture, browser
-visual rendering, high-volume performance, production hosting and formal
-security auditing. The CI configuration is supplied but has not been run
-on GitHub.
+Not verified: legacy XLS file parsing against a real XLS fixture, exhaustive browser
+visual rendering across devices, high-volume performance, production-scale hosting and formal
+security auditing. The previous release passed GitHub Actions; this release should be verified in CI after publishing.

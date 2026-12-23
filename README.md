@@ -2,7 +2,7 @@
 
 OpenDataKit is an open-source, no-code toolkit for inspecting, cleaning and visualizing CSV and Excel datasets. It is built for students, analysts and small teams who want to explore tabular data without writing a Python script.
 
-**Project status:** Initial release (0.1.0). The bundled sales dataset is fictional. No usage, download or contributor statistics are claimed.
+**Project status:** Current release (0.2.0). The bundled sales dataset is fictional. No usage, download or contributor statistics are claimed.
 
 ## Features
 
@@ -10,9 +10,11 @@ OpenDataKit is an open-source, no-code toolkit for inspecting, cleaning and visu
 | --- | --- |
 | Import | CSV with configurable delimiter and encoding; Excel XLSX and XLS with worksheet selection |
 | Clean | Trim text, normalize headers, remove columns and duplicates, convert numeric/date fields, handle missing values |
+| Filter | Multi-column filters with numeric ranges, text matching and missing-value conditions |
+| Advanced analytics | Pivot tables with configurable row/column dimensions and six aggregations; Pearson and Spearman correlation heatmaps |
 | Inspect | Row and column counts, completeness, column types, missing counts, unique values and descriptive statistics |
 | Visualize | Interactive bar, line, scatter, histogram, box and donut charts with Plotly |
-| Export | Cleaned CSV, column profile CSV, multi-sheet Excel workbook, interactive HTML chart |
+| Export | Cleaned CSV, column profile CSV, multi-sheet Excel workbook, interactive HTML chart, pivot and correlation CSVs |
 | Try it out | Built-in fictional sales sample, including missing values and a duplicate |
 
 ## Quick start
@@ -42,9 +44,11 @@ Open the local URL printed by Streamlit (usually http://localhost:8501).
 
 1. Select **Sample sales data** or **Upload a file** in the sidebar.
 2. Use **Clean data** to choose transformations. Review the operation counts and the cleaned preview. The original file remains unchanged.
-3. Open **Overview** for the current working dataset's quality metrics and descriptive statistics.
-4. Use **Visualize** to choose a chart type and axes. For example, with the sample, select Bar, group by region, choose Sum and choose revenue.
-5. Open **Export** to download CSV or prepare an Excel workbook containing the cleaned data, column profile and numeric summary. Download the interactive chart from the Visualize tab.
+3. Open **Filter** to combine numeric ranges, case-insensitive text matching or missing-value conditions. The original upload is unchanged.
+4. Open **Overview** for the current working dataset's quality metrics and descriptive statistics.
+5. Use **Visualize** to choose a chart type and axes. For example, with the sample, select Bar, group by region, choose Sum and choose revenue.
+6. Use **Advanced analytics** to build pivot tables or correlation matrices, and download their CSV summaries.
+7. Open **Export** to download CSV or prepare an Excel workbook containing the cleaned data, column profile and numeric summary. Download the interactive chart from the Visualize tab.
 
 ## Cleaning behavior and limits
 
@@ -55,6 +59,9 @@ Open the local URL printed by Streamlit (usually http://localhost:8501).
 - Completeness is the fraction of non-missing cells; zero-cell datasets display N/A.
 - Exports prefix formula-like text with an apostrophe, including headers, to reduce spreadsheet formula injection risk. This intentionally changes those exported text values. Check exports before using them in downstream automation.
 - Inputs are limited to 20 MiB, 100,000 rows, 200 columns and 2 million cells. XLSX archives expanding beyond 150 MiB are rejected. These are application limits, not a guarantee of protection against hostile files or memory exhaustion.
+- Filters are combined with AND and applied after cleaning. Charts, summaries and exports use the resulting working dataset.
+- Pivot tables support up to 100 row categories and 30 column categories. Missing measures remain missing when aggregating sums.
+- Correlations use finite pairwise observations, require at least 3 observations per pair, and support up to 15 numeric variables. Correlation is not evidence of causation.
 - Aggregated charts show the highest 25 categories; pie proportions refer to those displayed categories. Other charts sample up to 5,000 non-missing rows.
 - Excel formulas are not calculated by the application; results depend on cached values stored in the workbook. Excel formatting is not preserved. XLS support is for legacy spreadsheets.
 - This is an exploratory data tool, not a substitute for domain-specific data validation.
@@ -71,6 +78,8 @@ OpenDataKit/
 ├── opendatakit/
 │   ├── core.py               # Import, cleaning, profiling and exports
 │   ├── charts.py             # Plotly chart builder
+│   ├── analytics.py          # Filtering, pivot tables and correlations
+│   ├── ui.py                 # Dashboard styling
 │   └── __init__.py
 ├── data/sample_sales.csv     # Fictional demo data
 ├── tests/                    # Unit and Streamlit smoke tests
@@ -91,11 +100,11 @@ From the project root with dependencies installed:
 python -m unittest discover -s tests -v
 ```
 
-The test suite covers import, cleaning, statistics, exports, charts and the Streamlit sample workflow. GitHub Actions is configured to run tests with Python 3.11 and 3.12 after pushing to GitHub.
+The test suite covers import, cleaning, statistics, exports, charts, advanced analytics, filtered export and the Streamlit sample workflow. GitHub Actions is configured to run tests with Python 3.11 and 3.12 after pushing to GitHub.
 
 ## Deployment
 
-To share the app, push the source files to a public GitHub repository and deploy the project through a Python hosting service that supports Streamlit. Set the entry point to `app.py` and install `requirements.txt`. No API keys are needed. A public deployment is not included with this initial release.
+To share the app, push the source files to a public GitHub repository and deploy the project through a Python hosting service that supports Streamlit. Set the entry point to `app.py` and install `requirements.txt`. No API keys are needed. Hosted demo: https://opendatakit.streamlit.app/
 
 See [PUBLISHING.md](PUBLISHING.md) for step-by-step GitHub instructions.
 

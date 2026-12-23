@@ -1,0 +1,41 @@
+"""Shared UI styles for the Streamlit dashboard."""
+
+STYLE = """
+<style>
+    .stApp { background: #F5F8FC; }
+    [data-testid="stMainBlockContainer"] { max-width: 1500px; padding-top: 2.3rem; }
+    [data-testid="stSidebar"] { background: #112A3A; }
+    [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3, [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #E7F3F4; }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label p { color: #E7F3F4; }
+    [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] { background: #F0F7F8; }
+    [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] p { color: #163346; }
+    .odk-brand { display: flex; align-items: center; gap: .7rem; margin: .5rem 0 1.5rem; }
+    .odk-mark { background: #32D1BC; color: #102F3D; width: 36px; height: 36px;
+      display: grid; place-items: center; border-radius: 10px; font-weight: 800; font-size: 18px; }
+    .odk-brand-name { color: #fff; font-size: 19px; font-weight: 750; letter-spacing: -.5px; }
+    .odk-header { padding: 1.5rem 1.7rem; border: 1px solid #DCE7ED;
+      border-radius: 18px; background: linear-gradient(115deg,#FFFFFF 20%,#E9F7F5 100%);
+      margin-bottom: 0.75rem; }
+    .odk-header h1 { font-size: clamp(1.7rem,4vw,2.5rem); color: #123344; margin: 0 0 .3rem; letter-spacing: -1.2px; }
+    .odk-header p { color: #486576; font-size: 1rem; margin: 0; }
+    [data-testid="stMetric"] { background: #fff; border: 1px solid #DCE7ED;
+      border-radius: 14px; padding: 1rem; box-shadow: 0 2px 8px rgba(18,51,68,.035); }
+    [data-testid="stMetricValue"] { color: #163746; font-weight: 700; letter-spacing: -.6px; }
+    [data-testid="stMetricLabel"] { color: #486576; font-weight: 500; }
+    [data-testid="stTabs"] [role="tablist"] { background: #fff; border: 1px solid #DCE7ED;
+      border-radius: 13px; gap: 2px; padding: 5px; overflow-x: auto; margin-bottom: .8rem; }
+    [data-testid="stTabs"] [role="tab"] { border-radius: 8px; padding: .65rem .9rem; font-weight: 600; }
+    [data-testid="stTabs"] [role="tab"][aria-selected="true"] { color: #07665D; background: #E1F4F0; }
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"] { display: none; }
+    [data-testid="stVerticalBlockBorderWrapper"] { background: #fff; border-radius: 14px; }
+    [data-testid="stDataFrame"] { border-radius: 10px; overflow: hidden; }
+    div[data-testid="stDownloadButton"] button { border-radius: 9px; font-weight: 600; }
+    @media (max-width: 700px) { .odk-header { padding: 1rem; } [data-testid="stMetric"] { padding: .65rem; } }
+</style>
+"""
+
+BRAND = '<div class="odk-brand"><div class="odk-mark">OD</div><div class="odk-brand-name">OpenDataKit</div></div>'
+HEADER = '<div class="odk-header"><h1>OpenDataKit</h1><p>Prepare, explore and export your data in one workspace.</p></div>'
