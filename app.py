@@ -16,6 +16,7 @@ from opendatakit.core import (
 from opendatakit.charts import make_chart
 from opendatakit.analytics import FilterRule, filter_data, pivot_summary, correlation_summary
 from opendatakit.ui import STYLE, BRAND, HEADER
+from opendatakit.insights_ui import outlier_panel, trend_panel, comparison_panel, style_chart, TEAL, BLUE
 
 st.set_page_config(page_title="OpenDataKit", page_icon="📊", layout="wide")
 st.markdown(STYLE, unsafe_allow_html=True)
@@ -152,6 +153,26 @@ with overview_tab:
     c.metric("Missing cells", f"{stats['missing']:,}")
     d.metric("Duplicate rows", f"{stats['duplicates']:,}")
     e.metric("Completeness", f"{stats['completeness']:.1f}%" if stats["completeness"] is not None else "N/A")
+    if not cleaned.empty:
+        left, right = st.columns([3, 2])
+        with left.container(border=True):
+            st.subheader("Missing values by column")
+            missing = cleaned.isna().sum().sort_values(ascending=False).head(8)
+            missing = missing[missing > 0].sort_values()
+            if missing.empty:
+                st.success("No missing values in the working dataset.")
+            else:
+                fig = go.Figure(go.Bar(x=missing.values, y=missing.index, orientation="h",
+                                       marker_color="#DB7942", text=missing.values, textposition="auto"))
+                fig.update_xaxes(title="Missing cells", rangemode="tozero")
+                st.plotly_chart(style_chart(fig, 250), width="stretch")
+        with right.container(border=True):
+            st.subheader("Column types")
+            types = cleaned.dtypes.astype(str).value_counts()
+            fig = go.Figure(go.Pie(labels=types.index, values=types.values, hole=.57,
+                                   marker_colors=[TEAL, BLUE, "#DB7942", "#8E5AB7", "#64748B"],
+                                   textinfo="value"))
+            st.plotly_chart(style_chart(fig, 250), width="stretch")
     with st.container(border=True):
         st.subheader("Column profile")
         st.dataframe(profile(cleaned), hide_index=True, width="stretch")
@@ -201,7 +222,8 @@ with chart_tab:
 
 with analysis_tab:
     st.subheader("Advanced analytics")
-    pivot_tab, correlation_tab = st.tabs(["Pivot table", "Correlation matrix"])
+    pivot_tab, correlation_tab, outlier_tab, trend_tab, compare_tab = st.tabs(
+        ["Pivot table", "Correlation matrix", "Outliers", "Trends", "Compare groups"])
     with pivot_tab:
         st.caption("Group rows by a category and compare counts or numeric measures across dimensions.")
         if cleaned.empty:
@@ -250,6 +272,12 @@ with analysis_tab:
                     axis_name += " (row)"
                 st.download_button("Download correlation CSV", csv_bytes(matrix.rename_axis(axis_name).reset_index()),
                                    "correlation_matrix.csv", "text/csv")
+    with outlier_tab:
+        outlier_panel(cleaned)
+    with trend_tab:
+        trend_panel(cleaned)
+    with compare_tab:
+        comparison_panel(cleaned)
 
 with export_tab:
     st.subheader("Export your results")

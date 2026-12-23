@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Refined dashboard styling and added data-quality visuals for missing values and column types.
+- Added IQR and Z-score outlier detection, flagged-row preview and CSV export.
+- Added grouped calendar trend analysis with five time intervals and six aggregations.
+- Added two-group comparison with distribution charts, six statistics and absolute/percentage differences.
+- Expanded automated coverage to 37 tests.
+
 ## 0.2.0
 
 - Refreshed the dashboard with a dedicated sidebar, responsive header, visual metric cards and navigation.

@@ -2,7 +2,7 @@
 
 OpenDataKit is an open-source, no-code toolkit for inspecting, cleaning and visualizing CSV and Excel datasets. It is built for students, analysts and small teams who want to explore tabular data without writing a Python script.
 
-**Project status:** Current release (0.2.0). The bundled sales dataset is fictional. No usage, download or contributor statistics are claimed.
+**Project status:** Current release (0.3.0). The bundled sales dataset is fictional. No usage, download or contributor statistics are claimed.
 
 ## Features
 
@@ -12,9 +12,10 @@ OpenDataKit is an open-source, no-code toolkit for inspecting, cleaning and visu
 | Clean | Trim text, normalize headers, remove columns and duplicates, convert numeric/date fields, handle missing values |
 | Filter | Multi-column filters with numeric ranges, text matching and missing-value conditions |
 | Advanced analytics | Pivot tables with configurable row/column dimensions and six aggregations; Pearson and Spearman correlation heatmaps |
+| Insight tools | IQR / Z-score outlier detection, grouped calendar trend analysis, two-group numeric comparison |
 | Inspect | Row and column counts, completeness, column types, missing counts, unique values and descriptive statistics |
 | Visualize | Interactive bar, line, scatter, histogram, box and donut charts with Plotly |
-| Export | Cleaned CSV, column profile CSV, multi-sheet Excel workbook, interactive HTML chart, pivot and correlation CSVs |
+| Export | Cleaned CSV, column profile CSV, multi-sheet Excel workbook, interactive HTML chart, pivot, correlation, flagged-row, trend and group-comparison CSVs |
 | Try it out | Built-in fictional sales sample, including missing values and a duplicate |
 
 ## Quick start
@@ -47,7 +48,7 @@ Open the local URL printed by Streamlit (usually http://localhost:8501).
 3. Open **Filter** to combine numeric ranges, case-insensitive text matching or missing-value conditions. The original upload is unchanged.
 4. Open **Overview** for the current working dataset's quality metrics and descriptive statistics.
 5. Use **Visualize** to choose a chart type and axes. For example, with the sample, select Bar, group by region, choose Sum and choose revenue.
-6. Use **Advanced analytics** to build pivot tables or correlation matrices, and download their CSV summaries.
+6. Use **Advanced analytics** to build pivot tables, correlation matrices, outlier reports, calendar trends or category comparisons. Download each result as CSV.
 7. Open **Export** to download CSV or prepare an Excel workbook containing the cleaned data, column profile and numeric summary. Download the interactive chart from the Visualize tab.
 
 ## Cleaning behavior and limits
@@ -62,6 +63,9 @@ Open the local URL printed by Streamlit (usually http://localhost:8501).
 - Filters are combined with AND and applied after cleaning. Charts, summaries and exports use the resulting working dataset.
 - Pivot tables support up to 100 row categories and 30 column categories. Missing measures remain missing when aggregating sums.
 - Correlations use finite pairwise observations, require at least 3 observations per pair, and support up to 15 numeric variables. Correlation is not evidence of causation.
+- Outlier detection supports IQR and population-standard-deviation Z-score thresholds. It flags records for review without removing them; missing and infinite values are excluded.
+- Trend analysis supports daily through yearly UTC calendar grouping, up to 500 observed periods and 12 category groups. Invalid dates are counted and excluded.
+- Category comparisons require two distinct nonmissing categories. The tool compares finite numeric values, and computes percentage change relative to the absolute Group A value (undefined when zero).
 - Aggregated charts show the highest 25 categories; pie proportions refer to those displayed categories. Other charts sample up to 5,000 non-missing rows.
 - Excel formulas are not calculated by the application; results depend on cached values stored in the workbook. Excel formatting is not preserved. XLS support is for legacy spreadsheets.
 - This is an exploratory data tool, not a substitute for domain-specific data validation.
@@ -80,6 +84,8 @@ OpenDataKit/
 │   ├── charts.py             # Plotly chart builder
 │   ├── analytics.py          # Filtering, pivot tables and correlations
 │   ├── ui.py                 # Dashboard styling
+│   ├── insights.py           # Outlier, trend and comparison calculations
+│   ├── insights_ui.py        # Advanced insight panels
 │   └── __init__.py
 ├── data/sample_sales.csv     # Fictional demo data
 ├── tests/                    # Unit and Streamlit smoke tests

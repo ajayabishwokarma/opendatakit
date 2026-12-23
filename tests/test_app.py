@@ -38,6 +38,16 @@ class AppTests(unittest.TestCase):
         next(w for w in app.selectbox if w.label == "Correlation method").set_value("Spearman").run()
         self.assertFalse(app.exception)
 
+    def test_new_insights_panels(self):
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
+        next(w for w in app.selectbox if w.label == "Detection method").set_value("Z-score").run()
+        next(w for w in app.selectbox if w.label == "Trend group").set_value("region").run()
+        next(w for w in app.selectbox if w.label == "Group B").set_value("West").run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any(m.label == "Flagged observations" for m in app.metric))
+        self.assertTrue(any(m.label == "Calendar periods" for m in app.metric))
+        self.assertTrue(any(m.label == "Group B mean" for m in app.metric))
+
     def test_upload_empty(self):
         app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
         app.radio[0].set_value("Upload a file").run()
