@@ -16,9 +16,10 @@ from opendatakit.core import (
 from opendatakit.charts import make_chart
 from opendatakit.analytics import FilterRule, filter_data, pivot_summary, correlation_summary
 from opendatakit.ui import STYLE, BRAND, HEADER
+from opendatakit.advanced_ui import regression_panel, pareto_panel, report_panel
 from opendatakit.insights_ui import outlier_panel, trend_panel, comparison_panel, style_chart, TEAL, BLUE
 
-st.set_page_config(page_title="OpenDataKit", page_icon="📊", layout="wide")
+st.set_page_config(page_title="OpenDataKit", page_icon="📊", layout="wide", initial_sidebar_state="auto")
 st.markdown(STYLE, unsafe_allow_html=True)
 st.markdown(HEADER, unsafe_allow_html=True)
 
@@ -147,12 +148,13 @@ with overview_tab:
     stats = overview(cleaned)
     st.subheader("Dataset overview")
     st.caption("All summaries reflect your cleaning options and active filters.")
-    a, b, c, d, e = st.columns(5)
-    a.metric("Rows", f"{stats['rows']:,}")
-    b.metric("Columns", stats["columns"])
-    c.metric("Missing cells", f"{stats['missing']:,}")
-    d.metric("Duplicate rows", f"{stats['duplicates']:,}")
-    e.metric("Completeness", f"{stats['completeness']:.1f}%" if stats["completeness"] is not None else "N/A")
+    with st.container(key="overview_kpis"):
+        a, b, c, d, e = st.columns(5)
+        a.metric("Rows", f"{stats['rows']:,}")
+        b.metric("Columns", stats["columns"])
+        c.metric("Missing cells", f"{stats['missing']:,}")
+        d.metric("Duplicate rows", f"{stats['duplicates']:,}")
+        e.metric("Completeness", f"{stats['completeness']:.1f}%" if stats["completeness"] is not None else "N/A")
     if not cleaned.empty:
         left, right = st.columns([3, 2])
         with left.container(border=True):
@@ -164,7 +166,7 @@ with overview_tab:
             else:
                 fig = go.Figure(go.Bar(x=missing.values, y=missing.index, orientation="h",
                                        marker_color="#DB7942", text=missing.values, textposition="auto"))
-                fig.update_xaxes(title="Missing cells", rangemode="tozero")
+                fig.update_xaxes(title="Missing cells", rangemode="tozero", dtick=max(1, int(np.ceil(missing.max() / 5))))
                 st.plotly_chart(style_chart(fig, 250), width="stretch")
         with right.container(border=True):
             st.subheader("Column types")
@@ -222,8 +224,8 @@ with chart_tab:
 
 with analysis_tab:
     st.subheader("Advanced analytics")
-    pivot_tab, correlation_tab, outlier_tab, trend_tab, compare_tab = st.tabs(
-        ["Pivot table", "Correlation matrix", "Outliers", "Trends", "Compare groups"])
+    pivot_tab, correlation_tab, outlier_tab, trend_tab, compare_tab, regression_tab, pareto_tab = st.tabs(
+        ["Pivot table", "Correlation matrix", "Outliers", "Trends", "Compare groups", "Regression", "Pareto"])
     with pivot_tab:
         st.caption("Group rows by a category and compare counts or numeric measures across dimensions.")
         if cleaned.empty:
@@ -278,6 +280,10 @@ with analysis_tab:
         trend_panel(cleaned)
     with compare_tab:
         comparison_panel(cleaned)
+    with regression_tab:
+        regression_panel(cleaned)
+    with pareto_tab:
+        pareto_panel(cleaned)
 
 with export_tab:
     st.subheader("Export your results")
@@ -302,3 +308,6 @@ with export_tab:
             st.session_state.pop("workbook_bytes", None)
             st.session_state.pop("workbook_token", None)
     st.caption("Excel includes cleaned data, column profiles and numeric statistics on separate sheets.")
+    st.divider()
+    st.subheader("Report builder")
+    report_panel(cleaned, name)

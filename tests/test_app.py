@@ -48,6 +48,16 @@ class AppTests(unittest.TestCase):
         self.assertTrue(any(m.label == "Calendar periods" for m in app.metric))
         self.assertTrue(any(m.label == "Group B mean" for m in app.metric))
 
+    def test_regression_pareto_report_controls(self):
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
+        next(w for w in app.selectbox if w.label == "Predictor (X)").set_value("units").run()
+        next(w for w in app.selectbox if w.label == "Contribution measure").set_value("revenue").run()
+        next(w for w in app.multiselect if w.label == "Report sections").set_value(["Data quality", "Data preview"]).run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any(m.label == "R²" for m in app.metric))
+        self.assertTrue(any(m.label == "Categories to reach 80%" for m in app.metric))
+        self.assertTrue(any(m.label == "Selected sections" and m.value == "2" for m in app.metric))
+
     def test_upload_empty(self):
         app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
         app.radio[0].set_value("Upload a file").run()

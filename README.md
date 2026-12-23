@@ -2,7 +2,7 @@
 
 OpenDataKit is an open-source, no-code toolkit for inspecting, cleaning and visualizing CSV and Excel datasets. It is built for students, analysts and small teams who want to explore tabular data without writing a Python script.
 
-**Project status:** Current release (0.3.0). The bundled sales dataset is fictional. No usage, download or contributor statistics are claimed.
+**Project status:** Current release (0.4.0). The bundled sales dataset is fictional. No usage, download or contributor statistics are claimed.
 
 ## Features
 
@@ -13,9 +13,11 @@ OpenDataKit is an open-source, no-code toolkit for inspecting, cleaning and visu
 | Filter | Multi-column filters with numeric ranges, text matching and missing-value conditions |
 | Advanced analytics | Pivot tables with configurable row/column dimensions and six aggregations; Pearson and Spearman correlation heatmaps |
 | Insight tools | IQR / Z-score outlier detection, grouped calendar trend analysis, two-group numeric comparison |
+| Modeling | Simple linear regression with fitted line, R², RMSE and residual diagnostics; Pareto contribution analysis with cumulative percentages |
+| Reports | Customizable, printable standalone HTML snapshot (raw-row preview optional) |
 | Inspect | Row and column counts, completeness, column types, missing counts, unique values and descriptive statistics |
 | Visualize | Interactive bar, line, scatter, histogram, box and donut charts with Plotly |
-| Export | Cleaned CSV, column profile CSV, multi-sheet Excel workbook, interactive HTML chart, pivot, correlation, flagged-row, trend and group-comparison CSVs |
+| Export | Cleaned CSV, column profile CSV, multi-sheet Excel workbook, interactive HTML chart, pivot, correlation, flagged-row, trend, group-comparison, regression and Pareto CSVs; standalone HTML reports |
 | Try it out | Built-in fictional sales sample, including missing values and a duplicate |
 
 ## Quick start
@@ -48,8 +50,8 @@ Open the local URL printed by Streamlit (usually http://localhost:8501).
 3. Open **Filter** to combine numeric ranges, case-insensitive text matching or missing-value conditions. The original upload is unchanged.
 4. Open **Overview** for the current working dataset's quality metrics and descriptive statistics.
 5. Use **Visualize** to choose a chart type and axes. For example, with the sample, select Bar, group by region, choose Sum and choose revenue.
-6. Use **Advanced analytics** to build pivot tables, correlation matrices, outlier reports, calendar trends or category comparisons. Download each result as CSV.
-7. Open **Export** to download CSV or prepare an Excel workbook containing the cleaned data, column profile and numeric summary. Download the interactive chart from the Visualize tab.
+6. Use **Advanced analytics** to build pivot tables, correlation matrices, outlier reports, calendar trends, category comparisons, regression models or Pareto analyses. Download each result as CSV.
+7. Open **Export** to download CSV or prepare an Excel workbook containing the cleaned data, column profile and numeric summary. Download the interactive chart from the Visualize tab. Use the **Report builder** in Export to generate a shareable HTML report.
 
 ## Cleaning behavior and limits
 
@@ -66,6 +68,9 @@ Open the local URL printed by Streamlit (usually http://localhost:8501).
 - Outlier detection supports IQR and population-standard-deviation Z-score thresholds. It flags records for review without removing them; missing and infinite values are excluded.
 - Trend analysis supports daily through yearly UTC calendar grouping, up to 500 observed periods and 12 category groups. Invalid dates are counted and excluded.
 - Category comparisons require two distinct nonmissing categories. The tool compares finite numeric values, and computes percentage change relative to the absolute Group A value (undefined when zero).
+- Regression is exploratory ordinary least squares with one predictor, at least three finite pairs and nonconstant numeric variables. Its fit metrics are in-sample, not a validation or causal estimate.
+- Pareto analysis ranks up to 100 categories by row counts or sums of nonnegative finite measures; charts show up to 25 categories but cumulative shares use the full included distribution.
+- HTML reports contain only selected sections; raw-row previews are optional and capped at 50 rows. Review column names, statistics and previews before sharing.
 - Aggregated charts show the highest 25 categories; pie proportions refer to those displayed categories. Other charts sample up to 5,000 non-missing rows.
 - Excel formulas are not calculated by the application; results depend on cached values stored in the workbook. Excel formatting is not preserved. XLS support is for legacy spreadsheets.
 - This is an exploratory data tool, not a substitute for domain-specific data validation.
@@ -86,6 +91,8 @@ OpenDataKit/
 │   ├── ui.py                 # Dashboard styling
 │   ├── insights.py           # Outlier, trend and comparison calculations
 │   ├── insights_ui.py        # Advanced insight panels
+│   ├── advanced.py           # Regression, Pareto and report generation
+│   ├── advanced_ui.py        # Modeling and report panels
 │   └── __init__.py
 ├── data/sample_sales.csv     # Fictional demo data
 ├── tests/                    # Unit and Streamlit smoke tests

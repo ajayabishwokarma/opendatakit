@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Refined header spacing, responsive navigation, touch target sizing and mobile KPI/control layouts.
+- Added exploratory simple linear regression with fitted line, residual diagnostics and CSV export.
+- Added Pareto contribution analysis with cumulative shares and 80% threshold.
+- Added a configurable, standalone HTML report with optional data preview.
+- Expanded automated coverage to 45 tests.
+
 ## 0.3.0
 
 - Refined dashboard styling and added data-quality visuals for missing values and column types.
